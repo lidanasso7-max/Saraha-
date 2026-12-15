@@ -1,0 +1,9 @@
+public class ContactEntry {
+    public int userId;
+    public int messageCount;
+
+    public ContactEntry(int userId) {
+        this.userId = userId;
+        this.messageCount = 1;
+    }
+}
