@@ -1,117 +1,106 @@
 import java.util.Scanner;
 
 public class Main {
-    public static void main(String[] args) {
-        String filePath = "saraha_data.txt";
-        SarahaSystem sys = new SarahaSystem();
-        sys.loadFromFile(filePath);
+    private static final String DATA_FILE = "saraha_data.txt";
 
-        Scanner sc = new Scanner(System.in);
-        User current = null;
+    public static void main(String[] args) {
+        SarahaSystem system = new SarahaSystem();
+        system.loadFromFile(DATA_FILE);
+
+        Scanner scanner = new Scanner(System.in);
+        User currentUser = null;
 
         while (true) {
-            if (current == null) {
+            if (currentUser == null) {
                 System.out.println("\n1) Register  2) Login  0) Save & Exit");
-                String c = sc.nextLine().trim();
-                if (c.equals("1")) {
-                    System.out.print("username: ");
-                    String u = sc.nextLine().trim();
-                    System.out.print("password: ");
-                    String p = sc.nextLine().trim();
-                    User created = sys.register(u, p);
-                    System.out.println(created != null ? "تم التسجيل (ID: " + created.id + ")" : "الاسم موجود");
-                } else if (c.equals("2")) {
-                    System.out.print("username: ");
-                    String u = sc.nextLine().trim();
-                    System.out.print("password: ");
-                    String p = sc.nextLine().trim();
-                    current = sys.login(u, p);
-                    System.out.println(current != null ? "أهلاً " + current.username : "بيانات غلط");
-                } else if (c.equals("0")) {
-                    sys.saveToFile(filePath);
-                    break;
-                }
-            } else {
-                System.out.println("\n[" + current.username + " | ID:" + current.id + "]");
-                System.out.println("1) Send msg  2) Undo last sent  3) Search contact  4) Remove contact");
-                System.out.println("5) Contacts sorted  6) Sent (latest->oldest)  7) Received from contact");
-                System.out.println("8) Add fav  9) Remove oldest fav  10) View favs  0) Logout");
-                String c = sc.nextLine().trim();
+                System.out.print("اختار: ");
+                String choice = scanner.nextLine().trim();
 
-                switch (c) {
+                switch (choice) {
                     case "1":
-                        System.out.print("receiver ID: ");
-                        int rId = Integer.parseInt(sc.nextLine().trim());
-                        System.out.print("text: ");
-                        sys.sendMessage(current, rId, sc.nextLine());
+                        System.out.print("username: ");
+                        String regUser = scanner.nextLine().trim();
+                        System.out.print("password: ");
+                        String regPass = scanner.nextLine().trim();
+                        User created = system.register(regUser, regPass);
+                        System.out.println(created != null ? "تم التسجيل (ID: " + created.id + ")" : "الاسم موجود");
                         break;
                     case "2":
-                        sys.undoLastSent(current);
-                        break;
-                    case "3":
-                        System.out.print("contact ID: ");
-                        int id = Integer.parseInt(sc.nextLine().trim());
-                        System.out.println(current.findContactIndex(id) != -1 ? "FOUND" : "NOT FOUND");
-                        break;
-                    case "4":
-                        System.out.print("contact ID: ");
-                        current.removeContact(Integer.parseInt(sc.nextLine().trim()));
-                        break;
-                    case "5":
-                        ContactEntry[] copy = new ContactEntry[current.contactsCount];
-                        for (int i = 0; i < current.contactsCount; i++) copy[i] = current.contacts[i];
-                        for (int i = 0; i < copy.length; i++) {
-                            for (int j = i + 1; j < copy.length; j++) {
-                                if (copy[j].messageCount > copy[i].messageCount) {
-                                    ContactEntry tmp = copy[i];
-                                    copy[i] = copy[j];
-                                    copy[j] = tmp;
-                                }
-                            }
-                        }
-                        for (ContactEntry e : copy) {
-                            System.out.println("ID " + e.userId + " -> msgs: " + e.messageCount);
-                        }
-                        break;
-                    case "6":
-                        for (int i = current.sentStack.size() - 1; i >= 0; i--) {
-                            Message m = (Message) current.sentStack.getAt(i);
-                            System.out.println("#" + m.id + " to " + m.receiverId + ": " + m.text);
-                        }
-                        break;
-                    case "7":
-                        System.out.print("sender ID: ");
-                        int sId = Integer.parseInt(sc.nextLine().trim());
-                        for (int i = 0; i < current.receivedCount; i++) {
-                            Message m = current.received[i];
-                            if (m.senderId == sId) System.out.println("#" + m.id + ": " + m.text);
-                        }
-                        break;
-                    case "8":
-                        System.out.print("msg ID from received: ");
-                        int msgId = Integer.parseInt(sc.nextLine().trim());
-                        for (int i = 0; i < current.receivedCount; i++) {
-                            if (current.received[i].id == msgId) {
-                                current.favorites.enqueue(current.received[i]);
-                                System.out.println("اتضاف للمفضلة.");
-                                break;
-                            }
-                        }
-                        break;
-                    case "9":
-                        Message removed = (Message) current.favorites.dequeue();
-                        System.out.println(removed != null ? "اتشالت الأقدم: #" + removed.id : "المفضلة فاضية");
-                        break;
-                    case "10":
-                        for (int i = 0; i < current.favorites.size(); i++) {
-                            Message m = (Message) current.favorites.getAtOffset(i);
-                            System.out.println("#" + m.id + ": " + m.text);
-                        }
+                        System.out.print("username: ");
+                        String logUser = scanner.nextLine().trim();
+                        System.out.print("password: ");
+                        String logPass = scanner.nextLine().trim();
+                        currentUser = system.login(logUser, logPass);
+                        System.out.println(currentUser != null ? "أهلاً " + currentUser.username : "بيانات غلط");
                         break;
                     case "0":
-                        current = null;
-                        break;
+                        system.saveToFile(DATA_FILE);
+                        return;
+                    default:
+                        System.out.println("اختيار غلط.");
                 }
+            } else {
+                System.out.println("\n[" + currentUser.username + " | ID:" + currentUser.id + "]");
+                System.out.println("1) Send  2) Undo  3) Search contact  4) Remove contact  5) Sort contacts");
+                System.out.println("6) Sent  7) Received from  8) Add fav  9) Pop oldest fav  10) View favourites  0) Logout");
+                System.out.print("اختار: ");
+                String choice = scanner.nextLine().trim();
+
+                try {
+                    switch (choice) {
+                        case "1":
+                            int receiverId = readInt(scanner, "receiver ID: ");
+                            System.out.print("text: ");
+                            system.sendMessage(currentUser, receiverId, scanner.nextLine());
+                            break;
+                        case "2":
+                            system.undoLastSent(currentUser);
+                            break;
+                        case "3":
+                            int id = readInt(scanner, "contact ID: ");
+                            System.out.println(currentUser.findContactIndex(id) != -1 ? "FOUND" : "NOT FOUND");
+                            break;
+                        case "4":
+                            currentUser.removeContact(readInt(scanner, "contact ID: "));
+                            break;
+                        case "5":
+                            system.printSortedContacts(currentUser);
+                            break;
+                        case "6":
+                            system.printSentMessages(currentUser);
+                            break;
+                        case "7":
+                            system.printReceivedFrom(currentUser, readInt(scanner, "sender ID: "));
+                            break;
+                        case "8":
+                            system.addFavorite(currentUser, readInt(scanner, "msg ID from received: "));
+                            break;
+                        case "9":
+                            system.removeOldestFavorite(currentUser);
+                            break;
+                        case "10":
+                            system.printFavorites(currentUser);
+                            break;
+                        case "0":
+                            currentUser = null;
+                            break;
+                        default:
+                            System.out.println("اختيار غلط.");
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("اكتب رقم صحيح.");
+                }
+            }
+        }
+    }
+
+    private static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("اكتب رقم صحيح.");
             }
         }
     }

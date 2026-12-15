@@ -1,27 +1,31 @@
 package ds;
 
 public class MessageQueue {
-    private Object[] data;
-    private int front = 0, rear = 0, count = 0;
+    private Object[] items;
+    private int front = 0;
+    private int rear = 0;
+    private int count = 0;
 
-    public MessageQueue(int cap) {
-        data = new Object[cap];
+    public MessageQueue(int initialCapacity) {
+        this.items = new Object[initialCapacity];
     }
 
-    public void enqueue(Object m) {
-        if (count == data.length) resize();
-        data[rear] = m;
-        rear = (rear + 1) % data.length;
+    public void enqueue(Object item) {
+        if (count == items.length) {
+            grow();
+        }
+        items[rear] = item;
+        rear = (rear + 1) % items.length;
         count++;
     }
 
     public Object dequeue() {
         if (count == 0) return null;
-        Object m = data[front];
-        data[front] = null;
-        front = (front + 1) % data.length;
+        Object item = items[front];
+        items[front] = null;
+        front = (front + 1) % items.length;
         count--;
-        return m;
+        return item;
     }
 
     public int size() {
@@ -29,15 +33,15 @@ public class MessageQueue {
     }
 
     public Object getAtOffset(int offset) {
-        return data[(front + offset) % data.length];
+        return items[(front + offset) % items.length];
     }
 
-    private void resize() {
-        Object[] next = new Object[data.length * 2];
+    private void grow() {
+        Object[] next = new Object[items.length * 2];
         for (int i = 0; i < count; i++) {
-            next[i] = data[(front + i) % data.length];
+            next[i] = items[(front + i) % items.length];
         }
-        data = next;
+        items = next;
         front = 0;
         rear = count;
     }

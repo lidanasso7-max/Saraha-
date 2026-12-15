@@ -1,8 +1,8 @@
 public class Message {
-    public int id;
-    public int senderId;
-    public int receiverId;
-    public String text;
+    public final int id;
+    public final int senderId;
+    public final int receiverId;
+    public final String text;
 
     public Message(int id, int senderId, int receiverId, String text) {
         this.id = id;

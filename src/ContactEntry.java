@@ -1,5 +1,5 @@
 public class ContactEntry {
-    public int userId;
+    public final int userId;
     public int messageCount;
 
     public ContactEntry(int userId) {

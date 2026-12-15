@@ -1,23 +1,25 @@
 package ds;
 
 public class MessageStack {
-    private Object[] data; // نخزن Message بدون استيراد Collections
+    private Object[] items;
     private int top = -1;
 
-    public MessageStack(int cap) {
-        data = new Object[cap];
+    public MessageStack(int initialCapacity) {
+        this.items = new Object[initialCapacity];
     }
 
-    public void push(Object m) {
-        if (top + 1 == data.length) resize();
-        data[++top] = m;
+    public void push(Object item) {
+        if (top + 1 == items.length) {
+            items = grow(items);
+        }
+        items[++top] = item;
     }
 
     public Object pop() {
         if (isEmpty()) return null;
-        Object m = data[top];
-        data[top--] = null;
-        return m;
+        Object item = items[top];
+        items[top--] = null;
+        return item;
     }
 
     public boolean isEmpty() {
@@ -29,12 +31,14 @@ public class MessageStack {
     }
 
     public Object getAt(int index) {
-        return data[index];
+        return items[index];
     }
 
-    private void resize() {
-        Object[] next = new Object[data.length * 2];
-        for (int i = 0; i <= top; i++) next[i] = data[i];
-        data = next;
+    private Object[] grow(Object[] source) {
+        Object[] next = new Object[source.length * 2];
+        for (int i = 0; i < source.length; i++) {
+            next[i] = source[i];
+        }
+        return next;
     }
 }
